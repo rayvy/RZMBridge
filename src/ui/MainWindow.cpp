@@ -2,12 +2,14 @@
 
 #include "../app/AppConfig.hpp"
 #include "../bridge/BridgeServer.hpp"
+#include "../render/GpuSceneWidget.hpp"
 
 #include <QApplication>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLabel>
 #include <QPushButton>
+#include <QHBoxLayout>
 #include <QTextEdit>
 #include <QVBoxLayout>
 #include <QWidget>
@@ -31,6 +33,8 @@ void MainWindow::buildUi()
     auto* layout = new QVBoxLayout(central);
 
     m_statusLabel = new QLabel(central);
+    m_fpsLabel = new QLabel(QStringLiteral("GPU FPS: --"), central);
+    m_scene = new GpuSceneWidget(central);
     m_log = new QTextEdit(central);
     m_log->setReadOnly(true);
 
@@ -50,7 +54,14 @@ void MainWindow::buildUi()
         appendLog(QStringLiteral("Signal sent to connected Blender clients."));
     });
 
-    layout->addWidget(m_statusLabel);
+    auto* topRow = new QWidget(central);
+    auto* topLayout = new QHBoxLayout(topRow);
+    topLayout->setContentsMargins(0, 0, 0, 0);
+    topLayout->addWidget(m_statusLabel, 1);
+    topLayout->addWidget(m_fpsLabel, 0);
+
+    layout->addWidget(topRow);
+    layout->addWidget(m_scene, 4);
     layout->addWidget(clearButton);
     layout->addWidget(pingButton);
     layout->addWidget(m_log, 1);
@@ -80,6 +91,10 @@ void MainWindow::bindServer(BridgeServer* server)
     connect(server, &BridgeServer::messageReceived, this, [this](const QJsonObject& object) {
         appendLog(QStringLiteral("Message: %1").arg(QString::fromUtf8(QJsonDocument(object).toJson(QJsonDocument::Compact))));
     });
+
+    if (m_scene) {
+        connect(m_scene, &GpuSceneWidget::sceneStatsChanged, this, &MainWindow::updateSceneStats);
+    }
 }
 
 void MainWindow::updateStatusText()
@@ -98,5 +113,12 @@ void MainWindow::appendLog(const QString& message)
 {
     if (m_log) {
         m_log->append(message);
+    }
+}
+
+void MainWindow::updateSceneStats(int particleCount, float fps)
+{
+    if (m_fpsLabel) {
+        m_fpsLabel->setText(QStringLiteral("GPU FPS: %1 | Particles: %2").arg(fps, 0, 'f', 1).arg(particleCount));
     }
 }

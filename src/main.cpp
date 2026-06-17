@@ -1,6 +1,7 @@
 #include <QApplication>
 #include <QCommandLineParser>
 #include <QCommandLineOption>
+#include <QSurfaceFormat>
 
 #include "app/AppConfig.hpp"
 #include "bridge/BridgeServer.hpp"
@@ -8,6 +9,13 @@
 
 int main(int argc, char* argv[])
 {
+    QSurfaceFormat format;
+    format.setVersion(3, 3);
+    format.setProfile(QSurfaceFormat::CoreProfile);
+    format.setSwapBehavior(QSurfaceFormat::DoubleBuffer);
+    format.setSwapInterval(1);
+    QSurfaceFormat::setDefaultFormat(format);
+
     QApplication app(argc, argv);
     QApplication::setApplicationName("qt_editor_bridge");
     QApplication::setOrganizationName("Rayvy");

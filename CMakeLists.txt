@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-find_package(Qt6 6.6 REQUIRED COMPONENTS Core Gui Widgets Network)
+find_package(Qt6 6.6 REQUIRED COMPONENTS Core Gui Widgets Network OpenGL OpenGLWidgets)
 
 option(QT_EDITOR_ENABLE_VULKAN "Enable Vulkan backend scaffold" OFF)
 
@@ -19,6 +19,7 @@ set(QT_EDITOR_SOURCES
     src/bridge/JsonProtocol.cpp
     src/core/DocumentModel.cpp
     src/render/RenderBackend.cpp
+    src/render/GpuSceneWidget.cpp
     src/ui/MainWindow.cpp
 )
 
@@ -28,6 +29,7 @@ set(QT_EDITOR_HEADERS
     src/bridge/JsonProtocol.hpp
     src/core/DocumentModel.hpp
     src/render/RenderBackend.hpp
+    src/render/GpuSceneWidget.hpp
     src/ui/MainWindow.hpp
 )
 
@@ -37,7 +39,7 @@ add_executable(qt_editor_bridge WIN32
 )
 
 target_include_directories(qt_editor_bridge PRIVATE src)
-target_link_libraries(qt_editor_bridge PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Network)
+target_link_libraries(qt_editor_bridge PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Network Qt6::OpenGL Qt6::OpenGLWidgets)
 
 if(QT_EDITOR_ENABLE_VULKAN)
     find_package(Vulkan REQUIRED)

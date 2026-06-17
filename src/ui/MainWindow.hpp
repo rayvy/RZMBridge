@@ -6,6 +6,7 @@ class BridgeServer;
 struct AppConfig;
 class QTextEdit;
 class QLabel;
+class GpuSceneWidget;
 
 class MainWindow : public QMainWindow
 {
@@ -20,9 +21,11 @@ private:
     void buildUi();
     void bindServer(BridgeServer* server);
     void updateStatusText();
+    void updateSceneStats(int particleCount, float fps);
 
     BridgeServer* m_server = nullptr;
     QLabel* m_statusLabel = nullptr;
+    QLabel* m_fpsLabel = nullptr;
+    GpuSceneWidget* m_scene = nullptr;
     QTextEdit* m_log = nullptr;
 };
-
