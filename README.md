@@ -32,16 +32,16 @@ This repository is intentionally separate from Blender. The goal is to keep the 
 
 ## Dependencies
 
-- Visual Studio 2022 with C++ workload
 - CMake 3.24+
 - Ninja
-- Qt 6.6+ with MSVC 2022 64-bit kit
+- Qt 6.11.1 or newer under `C:\Qt`
+- MinGW 13.1 bundled with Qt, or MSVC if you later install that kit
 - Vulkan SDK, when renderer work starts
 - Git
 
 ## Recommended stack
 
-- compiler: MSVC v143
+- compiler: MinGW 13.1 for now, MSVC later if you want it
 - language: C++20
 - UI: Qt Widgets for the first phase
 - transport: localhost TCP with JSON messages
@@ -50,14 +50,14 @@ This repository is intentionally separate from Blender. The goal is to keep the 
 ## Build
 
 ```powershell
-cmake -S . -B build -G Ninja -DCMAKE_PREFIX_PATH="C:\\Qt\\6.11.0\\msvc2022_64"
+cmake -S . -B build -G Ninja -DCMAKE_PREFIX_PATH="C:\\Qt\\6.11.1\\mingw_64" -DCMAKE_C_COMPILER="C:\\Qt\\Tools\\mingw1310_64\\bin\\gcc.exe" -DCMAKE_CXX_COMPILER="C:\\Qt\\Tools\\mingw1310_64\\bin\\g++.exe"
 cmake --build build
 ```
 
 If you want Vulkan later:
 
 ```powershell
-cmake -S . -B build -G Ninja -DCMAKE_PREFIX_PATH="C:\\Qt\\6.11.0\\msvc2022_64" -DQT_EDITOR_ENABLE_VULKAN=ON
+cmake -S . -B build -G Ninja -DCMAKE_PREFIX_PATH="C:\\Qt\\6.11.1\\mingw_64" -DCMAKE_C_COMPILER="C:\\Qt\\Tools\\mingw1310_64\\bin\\gcc.exe" -DCMAKE_CXX_COMPILER="C:\\Qt\\Tools\\mingw1310_64\\bin\\g++.exe" -DQT_EDITOR_ENABLE_VULKAN=ON
 ```
 
 ## Bridge protocol
@@ -85,4 +85,3 @@ src/
   ui/
 docs/
 ```
-
