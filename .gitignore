@@ -1,0 +1,16 @@
+build/
+out/
+.vs/
+.idea/
+*.user
+*.userosscache
+*.suo
+*.vcxproj.user
+*.ninja
+*.ninja_deps
+*.ninja_log
+CMakeCache.txt
+CMakeFiles/
+cmake-build-*/
+compile_commands.json
+
