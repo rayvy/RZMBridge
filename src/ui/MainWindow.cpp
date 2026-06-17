@@ -5,6 +5,7 @@
 
 #include <QApplication>
 #include <QJsonDocument>
+#include <QJsonObject>
 #include <QLabel>
 #include <QPushButton>
 #include <QTextEdit>
@@ -34,10 +35,24 @@ void MainWindow::buildUi()
     m_log->setReadOnly(true);
 
     auto* clearButton = new QPushButton(QStringLiteral("Clear log"), central);
+    auto* pingButton = new QPushButton(QStringLiteral("Send signal to Blender"), central);
     connect(clearButton, &QPushButton::clicked, m_log, &QTextEdit::clear);
+    connect(pingButton, &QPushButton::clicked, this, [this]() {
+        if (!m_server) {
+            appendLog(QStringLiteral("Server is not available."));
+            return;
+        }
+
+        QJsonObject object;
+        object.insert(QStringLiteral("type"), QStringLiteral("signal"));
+        object.insert(QStringLiteral("message"), QStringLiteral("Signal from qt_editor_bridge"));
+        m_server->broadcast(object);
+        appendLog(QStringLiteral("Signal sent to connected Blender clients."));
+    });
 
     layout->addWidget(m_statusLabel);
     layout->addWidget(clearButton);
+    layout->addWidget(pingButton);
     layout->addWidget(m_log, 1);
 
     setCentralWidget(central);

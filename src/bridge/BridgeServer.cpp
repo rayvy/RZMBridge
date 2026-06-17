@@ -3,6 +3,8 @@
 #include "JsonProtocol.hpp"
 
 #include <QHostAddress>
+#include <QJsonValue>
+#include <QMessageBox>
 
 BridgeServer::BridgeServer(QObject* parent)
     : QObject(parent)
@@ -17,9 +19,15 @@ bool BridgeServer::start(const QString& host, quint16 port)
     m_host = host;
     m_port = port;
 
-    const QHostAddress address(host);
+    QHostAddress address = QHostAddress::AnyIPv4;
+    if (host.trimmed() == QStringLiteral("::1")) {
+        address = QHostAddress::LocalHostIPv6;
+    }
+
     if (!m_server.listen(address, port)) {
-        emitLog(QStringLiteral("Server listen failed: %1").arg(m_server.errorString()));
+        const QString error = QStringLiteral("Server listen failed: %1").arg(m_server.errorString());
+        emitLog(error);
+        QMessageBox::critical(nullptr, QStringLiteral("qt_editor_bridge"), error);
         return false;
     }
 
@@ -82,6 +90,14 @@ void BridgeServer::onReadyRead()
         }
 
         emit messageReceived(object);
+
+        const QString type = object.value(QStringLiteral("type")).toString();
+        if (type == QStringLiteral("handshake")) {
+            QJsonObject ack;
+            ack.insert(QStringLiteral("type"), QStringLiteral("handshake_ack"));
+            ack.insert(QStringLiteral("message"), QStringLiteral("bridge online"));
+            sendJson(socket, ack);
+        }
     }
 }
 
@@ -108,6 +124,26 @@ void BridgeServer::attachSocket(QTcpSocket* socket)
     const QString peer = socket->peerAddress().toString();
     emit clientConnected(peer);
     emitLog(QStringLiteral("Client connected: %1").arg(peer));
+}
+
+void BridgeServer::broadcast(const QJsonObject& object)
+{
+    for (QTcpSocket* socket : m_clients) {
+        if (socket && socket->state() == QAbstractSocket::ConnectedState) {
+            sendJson(socket, object);
+        }
+    }
+}
+
+void BridgeServer::sendJson(QTcpSocket* socket, const QJsonObject& object)
+{
+    if (!socket || socket->state() != QAbstractSocket::ConnectedState) {
+        return;
+    }
+
+    const QByteArray payload = JsonProtocol::encode(object);
+    socket->write(payload);
+    socket->flush();
 }
 
 void BridgeServer::emitLog(const QString& message)

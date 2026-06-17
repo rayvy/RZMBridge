@@ -17,6 +17,7 @@ public:
     void stop();
     bool isRunning() const;
     QString endpoint() const;
+    void broadcast(const QJsonObject& object);
 
 signals:
     void logMessage(const QString& message);
@@ -32,6 +33,7 @@ private slots:
 
 private:
     void attachSocket(QTcpSocket* socket);
+    void sendJson(QTcpSocket* socket, const QJsonObject& object);
     void emitLog(const QString& message);
 
     QTcpServer m_server;
